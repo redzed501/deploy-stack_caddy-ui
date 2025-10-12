@@ -1,7 +1,6 @@
-version: '3.8'
-
 # Caddy UI - Docker Compose Konfiguration
 # Für Caddy auf Linux-Host: Siehe LINUX_SETUP.md für Details zur Admin API Konfiguration
+# Hinweis: 'version' ist in Docker Compose v2 nicht mehr erforderlich
 
 services:
   # Backend Service
