@@ -64,8 +64,8 @@ services:
       - "443:443"
       - "2019:2019"  # Admin API (optional, für direkten Zugriff vom Host)
     volumes:
-      - caddy-data:/data
-      - caddy-config:/config
+      - ${CADDY_DATA_PATH:-./caddy-data}:/data
+      - ${CADDY_CONFIG_PATH:-./caddy-config}:/config
       - ${CADDY_CERTS_PATH:-./certs}:/etc/caddy/certs:ro  # TLS Zertifikate (optional)
     networks:
       - caddy-ui-network
@@ -79,10 +79,6 @@ services:
 
 volumes:
   backend-data:
-    driver: local
-  caddy-data:
-    driver: local
-  caddy-config:
     driver: local
 
 networks:
