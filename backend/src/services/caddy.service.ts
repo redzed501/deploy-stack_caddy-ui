@@ -52,7 +52,7 @@ export class CaddyService {
     // Configure transport (HTTP vs HTTPS)
     if (config.transport === 'https') {
       handler.transport = {
-        protocol: 'https',
+        protocol: 'http',
         tls: {},
       };
 

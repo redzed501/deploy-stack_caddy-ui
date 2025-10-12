@@ -76,8 +76,8 @@ router.post(
         tls_key: input.config.tls_key,
         websocket_enabled: input.config.websocket_enabled !== false, // default true
         use_default_proxy_headers: input.config.use_default_proxy_headers !== false, // default true
-        headers_up: input.config.headers_up || {},
-        headers_down: input.config.headers_down || {},
+        headers_up: input.config.headers_up && Object.keys(input.config.headers_up).length > 0 ? input.config.headers_up : undefined,
+        headers_down: input.config.headers_down && Object.keys(input.config.headers_down).length > 0 ? input.config.headers_down : undefined,
         health_check: input.config.health_check,
         load_balancing: input.config.load_balancing,
         timeouts: input.config.timeouts,
@@ -160,8 +160,8 @@ router.put(
         tls_key: input.config.tls_key,
         websocket_enabled: input.config.websocket_enabled !== false,
         use_default_proxy_headers: input.config.use_default_proxy_headers !== false, // default true
-        headers_up: input.config.headers_up || {},
-        headers_down: input.config.headers_down || {},
+        headers_up: input.config.headers_up && Object.keys(input.config.headers_up).length > 0 ? input.config.headers_up : undefined,
+        headers_down: input.config.headers_down && Object.keys(input.config.headers_down).length > 0 ? input.config.headers_down : undefined,
         health_check: input.config.health_check,
         load_balancing: input.config.load_balancing,
         timeouts: input.config.timeouts,
