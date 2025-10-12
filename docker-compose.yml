@@ -20,8 +20,8 @@ services:
       - PORT=3000
       - JWT_SECRET=${JWT_SECRET:-your-secret-key-change-this-in-production}
       - JWT_EXPIRES_IN=24h
-      # Für Caddy auf dem Host: http://host.docker.internal:2019
-      - CADDY_ADMIN_URL=${CADDY_ADMIN_URL:-http://host.docker.internal:2019}
+      # Für Caddy im Docker-Netzwerk: http://caddy:2019
+      - CADDY_ADMIN_URL=${CADDY_ADMIN_URL:-http://caddy:2019}
       - DB_PATH=/app/data/caddy-ui.db
       - DEFAULT_ADMIN_USERNAME=${DEFAULT_ADMIN_USERNAME:-admin}
       - DEFAULT_ADMIN_PASSWORD=${DEFAULT_ADMIN_PASSWORD:-admin123}
@@ -54,34 +54,36 @@ services:
       timeout: 10s
       retries: 3
 
-  # Optional: Caddy Server (if you want to include it in the stack)
-  # Uncomment this if you want to run Caddy in the same Docker Compose stack
-  # caddy:
-  #   image: caddy:latest
-  #   container_name: caddy-server
-  #   restart: unless-stopped
-  #   ports:
-  #     - "80:80"
-  #     - "443:443"
-  #     - "2019:2019"  # Admin API
-  #   volumes:
-  #     - caddy-data:/data
-  #     - caddy-config:/config
-  #   networks:
-  #     - caddy-ui-network
-  #   healthcheck:
-  #     test: ["CMD", "caddy", "version"]
-  #     interval: 30s
-  #     timeout: 10s
-  #     retries: 3
+  # Caddy Reverse Proxy Server
+  caddy:
+    image: caddy:latest
+    container_name: caddy-server
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "2019:2019"  # Admin API (optional, für direkten Zugriff vom Host)
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+      - ./certs:/etc/caddy/certs:ro  # Falls du bereits Zertifikate hast
+    networks:
+      - caddy-ui-network
+    # Starte Caddy im API-only Modus (ohne Caddyfile)
+    command: caddy run --config /dev/null --adapter caddyfile
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:2019/config/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
 volumes:
   backend-data:
     driver: local
-  # caddy-data:
-  #   driver: local
-  # caddy-config:
-  #   driver: local
+  caddy-data:
+    driver: local
+  caddy-config:
+    driver: local
 
 networks:
   caddy-ui-network:
