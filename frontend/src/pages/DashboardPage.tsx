@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { routesAPI } from '../services/api';
@@ -7,7 +6,6 @@ import { ProxyRoute, ProxyRouteConfig } from '../types';
 
 export function DashboardPage() {
   const queryClient = useQueryClient();
-  const [deleteId, setDeleteId] = useState<number | null>(null);
 
   // Fetch routes
   const { data: routes, isLoading, error } = useQuery({
@@ -20,7 +18,6 @@ export function DashboardPage() {
     mutationFn: routesAPI.delete,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['routes'] });
-      setDeleteId(null);
     },
   });
 
