@@ -13,6 +13,9 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Trust proxy (nginx reverse proxy in frontend container)
+app.set('trust proxy', true);
+
 // Initialize database (also creates default admin user)
 initDatabase();
 
