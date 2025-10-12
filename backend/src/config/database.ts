@@ -1,0 +1,97 @@
+import Database from 'better-sqlite3';
+import path from 'path';
+import fs from 'fs';
+
+const DB_PATH = process.env.DB_PATH || './data/caddy-ui.db';
+const dbDir = path.dirname(DB_PATH);
+
+// Ensure database directory exists
+if (!fs.existsSync(dbDir)) {
+  fs.mkdirSync(dbDir, { recursive: true });
+}
+
+// Initialize database
+export const db = new Database(DB_PATH);
+
+// Enable foreign keys
+db.pragma('foreign_keys = ON');
+
+// Initialize database schema
+export function initDatabase() {
+  // Create users table
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      username TEXT UNIQUE NOT NULL,
+      password_hash TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  // Create proxy_routes table
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS proxy_routes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      domain TEXT NOT NULL,
+      subdomain TEXT,
+      backend_host TEXT NOT NULL,
+      backend_port INTEGER NOT NULL,
+      config_json TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(domain, subdomain)
+    )
+  `);
+
+  // Create index for faster lookups
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS idx_domain_subdomain
+    ON proxy_routes(domain, subdomain)
+  `);
+
+  console.log('Database initialized successfully');
+}
+
+// Prepared statements for users
+export const userStatements = {
+  create: db.prepare(`
+    INSERT INTO users (username, password_hash)
+    VALUES (?, ?)
+  `),
+  findByUsername: db.prepare(`
+    SELECT * FROM users WHERE username = ?
+  `),
+  findById: db.prepare(`
+    SELECT * FROM users WHERE id = ?
+  `),
+};
+
+// Prepared statements for proxy_routes
+export const routeStatements = {
+  create: db.prepare(`
+    INSERT INTO proxy_routes (domain, subdomain, backend_host, backend_port, config_json)
+    VALUES (?, ?, ?, ?, ?)
+  `),
+  findAll: db.prepare(`
+    SELECT * FROM proxy_routes ORDER BY created_at DESC
+  `),
+  findById: db.prepare(`
+    SELECT * FROM proxy_routes WHERE id = ?
+  `),
+  update: db.prepare(`
+    UPDATE proxy_routes
+    SET domain = ?, subdomain = ?, backend_host = ?, backend_port = ?,
+        config_json = ?, updated_at = CURRENT_TIMESTAMP
+    WHERE id = ?
+  `),
+  delete: db.prepare(`
+    DELETE FROM proxy_routes WHERE id = ?
+  `),
+};
+
+// Graceful shutdown
+process.on('exit', () => db.close());
+process.on('SIGINT', () => {
+  db.close();
+  process.exit(0);
+});
