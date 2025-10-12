@@ -165,6 +165,9 @@ export class CaddyService {
 
       // Build complete config
       const config: CaddyConfig = {
+        admin: {
+          listen: '0.0.0.0:2019',
+        },
         apps: {
           http: {
             servers: {

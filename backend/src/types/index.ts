@@ -85,6 +85,9 @@ export interface CertificateFile {
 
 // Caddy JSON Config types
 export interface CaddyConfig {
+  admin?: {
+    listen: string;
+  };
   apps: {
     http: {
       servers: {
