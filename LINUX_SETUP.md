@@ -4,10 +4,23 @@ Diese Anleitung erklärt das Setup, wenn Caddy direkt auf dem Linux-Server insta
 
 ## Voraussetzungen
 
-- Linux-Server (Ubuntu, Debian, CentOS, etc.)
-- Caddy bereits installiert und läuft als systemd-Service
-- Docker 20.10+ installiert
-- Docker Compose 1.29+ installiert
+**WICHTIG - Diese Software MUSS installiert sein:**
+
+- ✅ Linux-Server (Ubuntu, Debian, CentOS, etc.)
+- ✅ Caddy bereits installiert und läuft als systemd-Service
+- ✅ **Docker 20.10+ installiert**
+- ✅ **Docker Compose 1.29+ installiert** (Plugin oder Standalone)
+
+**Installation prüfen:**
+```bash
+docker --version
+docker compose version    # v2
+# ODER
+docker-compose --version  # v1
+```
+
+**Docker noch nicht installiert?**
+Siehe [INSTALL_DOCKER.md](INSTALL_DOCKER.md) für vollständige Installationsanleitung.
 
 **Wichtig**: Node.js wird NICHT auf dem Server benötigt! Das Backend läuft komplett in Docker-Containern.
 

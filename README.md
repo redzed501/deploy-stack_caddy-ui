@@ -56,13 +56,23 @@ caddy-ui/
 ## Voraussetzungen
 
 ### Für Docker-Deployment (Empfohlen)
-- **Docker** 20.10+
-- **Docker Compose** 1.29+
+- **Docker** 20.10+ (**muss installiert sein!**)
+- **Docker Compose** 1.29+ (**muss installiert sein!**)
+  - Entweder v2 Plugin: `docker compose`
+  - Oder v1 Standalone: `docker-compose`
 - **Caddy Server** mit aktivierter Admin API (Port 2019)
 
 **Hinweis**: Node.js wird NICHT auf dem Host benötigt - alles läuft in Docker!
 
-> **Docker noch nicht installiert?** Siehe [INSTALL_DOCKER.md](INSTALL_DOCKER.md) für Installationsanleitungen
+> **Docker/Docker Compose noch nicht installiert?** Siehe [INSTALL_DOCKER.md](INSTALL_DOCKER.md) für Installationsanleitungen
+
+**Installation prüfen:**
+```bash
+docker --version          # Muss funktionieren
+docker compose version    # v2 (empfohlen)
+# ODER
+docker-compose --version  # v1 (veraltet aber funktioniert)
+```
 
 ### Für lokale Entwicklung (Optional)
 - **Node.js** 20+

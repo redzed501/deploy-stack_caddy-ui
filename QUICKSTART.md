@@ -3,9 +3,21 @@
 ## Szenario: Caddy auf Linux installiert + Caddy UI in Docker
 
 ### Voraussetzungen
-- Docker 20.10+ installiert
-- Docker Compose 1.29+ installiert
-- Caddy Server läuft auf dem Host
+
+**WICHTIG - Folgendes MUSS installiert sein:**
+- ✅ Docker 20.10+ installiert
+- ✅ Docker Compose 1.29+ installiert (v2 Plugin oder v1 Standalone)
+- ✅ Caddy Server läuft auf dem Host
+
+**Installation prüfen:**
+```bash
+docker --version          # Sollte Version anzeigen
+docker compose version    # v2 (empfohlen)
+# ODER
+docker-compose --version  # v1 (funktioniert auch)
+```
+
+**Noch nicht installiert?** Siehe [INSTALL_DOCKER.md](../INSTALL_DOCKER.md)
 
 **Hinweis**: Node.js ist NICHT erforderlich - alles läuft in Docker!
 

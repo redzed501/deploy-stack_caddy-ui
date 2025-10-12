@@ -6,6 +6,12 @@ YELLOW := \033[0;33m
 RED    := \033[0;31m
 NC     := \033[0m # No Color
 
+# Docker Compose Command Detection (v1 vs v2)
+DOCKER_COMPOSE := $(shell command -v docker-compose 2> /dev/null)
+ifndef DOCKER_COMPOSE
+	DOCKER_COMPOSE := docker compose
+endif
+
 # Default Ziel
 .DEFAULT_GOAL := help
 
@@ -83,7 +89,7 @@ install:
 ## start: Startet alle Container
 start:
 	@echo "$(GREEN)>>> Starte Caddy UI Container...$(NC)"
-	docker-compose up -d
+	@$(DOCKER_COMPOSE) up -d
 	@echo "$(GREEN)>>> Container gestartet!$(NC)"
 	@echo ""
 	@echo "$(YELLOW)>>> Zugriff:$(NC)"
@@ -96,44 +102,44 @@ start:
 ## stop: Stoppt alle Container
 stop:
 	@echo "$(YELLOW)>>> Stoppe Caddy UI Container...$(NC)"
-	docker-compose stop
+	@$(DOCKER_COMPOSE) stop
 	@echo "$(GREEN)>>> Container gestoppt!$(NC)"
 
 ## restart: Neustart aller Container
 restart:
 	@echo "$(YELLOW)>>> Starte Container neu...$(NC)"
-	docker-compose restart
+	@$(DOCKER_COMPOSE) restart
 	@echo "$(GREEN)>>> Container neu gestartet!$(NC)"
 
 ## rebuild: Neu bauen und starten
 rebuild:
 	@echo "$(YELLOW)>>> Stoppe Container...$(NC)"
-	docker-compose down
+	@$(DOCKER_COMPOSE) down
 	@echo "$(GREEN)>>> Baue Container neu...$(NC)"
-	docker-compose build --no-cache
+	@$(DOCKER_COMPOSE) build --no-cache
 	@echo "$(GREEN)>>> Starte Container...$(NC)"
-	docker-compose up -d
+	@$(DOCKER_COMPOSE) up -d
 	@echo "$(GREEN)>>> Rebuild abgeschlossen!$(NC)"
 
 ## status: Zeigt Status der Container
 status:
 	@echo "$(GREEN)>>> Container Status:$(NC)"
-	@docker-compose ps
+	@$(DOCKER_COMPOSE) ps
 	@echo ""
 	@echo "$(GREEN)>>> Docker Stats:$(NC)"
 	@docker stats --no-stream caddy-ui-backend caddy-ui-frontend 2>/dev/null || true
 
 ## logs: Zeigt Logs aller Container
 logs:
-	@docker-compose logs -f
+	@$(DOCKER_COMPOSE) logs -f
 
 ## logs-backend: Zeigt nur Backend Logs
 logs-backend:
-	@docker-compose logs -f backend
+	@$(DOCKER_COMPOSE) logs -f backend
 
 ## logs-frontend: Zeigt nur Frontend Logs
 logs-frontend:
-	@docker-compose logs -f frontend
+	@$(DOCKER_COMPOSE) logs -f frontend
 
 ## health: Überprüft Health Status
 health:
@@ -234,7 +240,7 @@ clean:
 	@read -r answer; \
 	if [ "$$answer" = "yes" ]; then \
 		echo "$(YELLOW)>>> Stoppe und entferne Container...$(NC)"; \
-		docker-compose down -v; \
+		$(DOCKER_COMPOSE) down -v; \
 		echo "$(GREEN)>>> Clean abgeschlossen!$(NC)"; \
 	else \
 		echo "$(YELLOW)>>> Abgebrochen$(NC)"; \
@@ -257,9 +263,9 @@ shell-frontend:
 update:
 	@echo "$(GREEN)>>> Aktualisiere Container...$(NC)"
 	@git pull
-	@docker-compose down
-	@docker-compose build --no-cache
-	@docker-compose up -d
+	@$(DOCKER_COMPOSE) down
+	@$(DOCKER_COMPOSE) build --no-cache
+	@$(DOCKER_COMPOSE) up -d
 	@echo "$(GREEN)>>> Update abgeschlossen!$(NC)"
 
 ## info: Zeigt System-Informationen
@@ -270,10 +276,10 @@ info:
 	@docker --version
 	@echo ""
 	@echo "Docker Compose Version:"
-	@docker-compose --version
+	@$(DOCKER_COMPOSE) version
 	@echo ""
 	@echo "Container:"
-	@docker-compose ps
+	@$(DOCKER_COMPOSE) ps
 	@echo ""
 	@echo "Volumes:"
 	@docker volume ls | grep caddy-ui
