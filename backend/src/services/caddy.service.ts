@@ -52,7 +52,7 @@ export class CaddyService {
     // Configure transport (HTTP vs HTTPS)
     if (config.transport === 'https') {
       handler.transport = {
-        protocol: 'http',
+        protocol: 'https',
         tls: {},
       };
 
@@ -66,18 +66,42 @@ export class CaddyService {
     }
 
     // Configure headers
-    if (config.headers_up || config.headers_down) {
+    const useDefaultHeaders = config.use_default_proxy_headers !== false; // default true
+    const hasCustomHeaders = (config.headers_up && Object.keys(config.headers_up).length > 0) ||
+                             (config.headers_down && Object.keys(config.headers_down).length > 0);
+
+    if (useDefaultHeaders || hasCustomHeaders) {
       handler.headers = {};
 
+      // Build request headers
+      let requestHeaders: Record<string, string> = {};
+
+      // Add default proxy headers if enabled
+      if (useDefaultHeaders) {
+        requestHeaders = {
+          'X-Real-IP': '{http.request.remote.host}',
+          'X-Forwarded-For': '{http.request.remote.host}',
+          'X-Forwarded-Proto': '{http.request.scheme}',
+          'X-Forwarded-Host': '{http.request.host}',
+        };
+      }
+
+      // Merge with custom headers (custom headers override defaults)
       if (config.headers_up && Object.keys(config.headers_up).length > 0) {
+        requestHeaders = { ...requestHeaders, ...config.headers_up };
+      }
+
+      // Set request headers if any
+      if (Object.keys(requestHeaders).length > 0) {
         handler.headers.request = {
-          set: Object.entries(config.headers_up).reduce((acc, [key, value]) => {
+          set: Object.entries(requestHeaders).reduce((acc, [key, value]) => {
             acc[key] = [value];
             return acc;
           }, {} as Record<string, string[]>),
         };
       }
 
+      // Set response headers if any
       if (config.headers_down && Object.keys(config.headers_down).length > 0) {
         handler.headers.response = {
           set: Object.entries(config.headers_down).reduce((acc, [key, value]) => {

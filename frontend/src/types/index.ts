@@ -33,6 +33,7 @@ export interface ProxyRouteConfig {
   tls_cert?: string;
   tls_key?: string;
   websocket_enabled: boolean;
+  use_default_proxy_headers?: boolean;
   headers_up?: Record<string, string>;
   headers_down?: Record<string, string>;
   health_check?: {

@@ -37,6 +37,9 @@ export interface ProxyRouteConfig {
   // WebSocket support (always enabled by default)
   websocket_enabled: boolean;
 
+  // Default proxy headers (X-Real-IP, X-Forwarded-For, etc.)
+  use_default_proxy_headers?: boolean; // default true
+
   // Headers
   headers_up?: Record<string, string>;
   headers_down?: Record<string, string>;

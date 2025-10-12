@@ -75,6 +75,7 @@ router.post(
         tls_cert: input.config.tls_cert,
         tls_key: input.config.tls_key,
         websocket_enabled: input.config.websocket_enabled !== false, // default true
+        use_default_proxy_headers: input.config.use_default_proxy_headers !== false, // default true
         headers_up: input.config.headers_up || {},
         headers_down: input.config.headers_down || {},
         health_check: input.config.health_check,
@@ -158,6 +159,7 @@ router.put(
         tls_cert: input.config.tls_cert,
         tls_key: input.config.tls_key,
         websocket_enabled: input.config.websocket_enabled !== false,
+        use_default_proxy_headers: input.config.use_default_proxy_headers !== false, // default true
         headers_up: input.config.headers_up || {},
         headers_down: input.config.headers_down || {},
         health_check: input.config.health_check,

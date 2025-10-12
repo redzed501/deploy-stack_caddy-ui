@@ -19,6 +19,7 @@ interface FormData {
   use_custom_cert: boolean;
   certificate_basename: string;
   // Advanced options
+  use_default_proxy_headers: boolean;
   enable_headers: boolean;
   headers_up: string;
   headers_down: string;
@@ -46,6 +47,7 @@ export function RouteEditorPage() {
       websocket_enabled: true,
       use_custom_cert: false,
       certificate_basename: '',
+      use_default_proxy_headers: true,
       enable_headers: false,
       enable_health_check: false,
       enable_load_balancing: false,
@@ -58,6 +60,7 @@ export function RouteEditorPage() {
 
   const transport = watch('transport');
   const useCustomCert = watch('use_custom_cert');
+  const useDefaultProxyHeaders = watch('use_default_proxy_headers');
   const enableHeaders = watch('enable_headers');
   const enableHealthCheck = watch('enable_health_check');
   const enableLoadBalancing = watch('enable_load_balancing');
@@ -88,6 +91,7 @@ export function RouteEditorPage() {
       setValue('tls_insecure_skip_verify', config.tls_insecure_skip_verify || false);
       setValue('tls_server_name', config.tls_server_name || '');
       setValue('websocket_enabled', config.websocket_enabled);
+      setValue('use_default_proxy_headers', config.use_default_proxy_headers !== false); // default true
 
       // Frontend TLS certificate
       if (config.tls_cert && config.tls_key) {
@@ -183,6 +187,7 @@ export function RouteEditorPage() {
       tls_cert,
       tls_key,
       websocket_enabled: data.websocket_enabled,
+      use_default_proxy_headers: data.use_default_proxy_headers,
       headers_up: data.enable_headers ? headers_up : undefined,
       headers_down: data.enable_headers ? headers_down : undefined,
       health_check: data.enable_health_check
@@ -441,7 +446,25 @@ export function RouteEditorPage() {
               <div className="mt-4 space-y-6">
                 {/* Headers */}
                 <div className="bg-gray-50 p-4 rounded-md space-y-3">
-                  <label className="flex items-center">
+                  {/* Default Proxy Headers Toggle */}
+                  <label className="flex items-start">
+                    <input
+                      type="checkbox"
+                      {...register('use_default_proxy_headers')}
+                      className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded mt-0.5"
+                    />
+                    <div className="ml-2">
+                      <span className="text-sm font-medium text-gray-900">
+                        Use default proxy headers (recommended)
+                      </span>
+                      <p className="text-xs text-gray-500 mt-1">
+                        Automatically sets X-Real-IP, X-Forwarded-For, X-Forwarded-Proto, and X-Forwarded-Host
+                      </p>
+                    </div>
+                  </label>
+
+                  {/* Custom Headers Toggle */}
+                  <label className="flex items-center border-t pt-3">
                     <input
                       type="checkbox"
                       {...register('enable_headers')}
