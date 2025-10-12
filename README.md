@@ -57,9 +57,9 @@ caddy-ui/
 
 ### Für Docker-Deployment (Empfohlen)
 - **Docker** 20.10+ (**muss installiert sein!**)
-- **Docker Compose** 1.29+ (**muss installiert sein!**)
-  - Entweder v2 Plugin: `docker compose`
-  - Oder v1 Standalone: `docker-compose`
+- **Docker Compose** v2 (**muss installiert sein!**)
+  - Modern: `docker compose` (v2 Plugin) - **empfohlen**
+  - Legacy: `docker-compose` (v1 Standalone) - veraltet, funktioniert aber noch
 - **Caddy Server** mit aktivierter Admin API (Port 2019)
 
 **Hinweis**: Node.js wird NICHT auf dem Host benötigt - alles läuft in Docker!
@@ -69,9 +69,9 @@ caddy-ui/
 **Installation prüfen:**
 ```bash
 docker --version          # Muss funktionieren
-docker compose version    # v2 (empfohlen)
-# ODER
-docker-compose --version  # v1 (veraltet aber funktioniert)
+docker compose version    # v2 (aktuell, empfohlen)
+# Falls das nicht funktioniert:
+docker-compose --version  # v1 (veraltet)
 ```
 
 ### Für lokale Entwicklung (Optional)

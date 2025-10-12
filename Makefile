@@ -6,9 +6,15 @@ YELLOW := \033[0;33m
 RED    := \033[0;31m
 NC     := \033[0m # No Color
 
-# Docker Compose Command Detection (v1 vs v2)
-DOCKER_COMPOSE := $(shell command -v docker-compose 2> /dev/null)
-ifndef DOCKER_COMPOSE
+# Docker Compose Command Detection (v2 bevorzugt, v1 als Fallback)
+# Erst prüfen, ob docker compose (v2) verfügbar ist
+DOCKER_COMPOSE := $(shell docker compose version >/dev/null 2>&1 && echo "docker compose" || echo "")
+# Falls nicht, versuche docker-compose (v1)
+ifeq ($(DOCKER_COMPOSE),)
+	DOCKER_COMPOSE := $(shell command -v docker-compose 2> /dev/null)
+endif
+# Falls auch das nicht gefunden wurde, verwende docker compose und lasse es fehlschlagen
+ifeq ($(DOCKER_COMPOSE),)
 	DOCKER_COMPOSE := docker compose
 endif
 

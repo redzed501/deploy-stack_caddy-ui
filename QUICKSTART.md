@@ -6,15 +6,14 @@
 
 **WICHTIG - Folgendes MUSS installiert sein:**
 - ✅ Docker 20.10+ installiert
-- ✅ Docker Compose 1.29+ installiert (v2 Plugin oder v1 Standalone)
+- ✅ Docker Compose v2 installiert (`docker compose` - nicht `docker-compose`!)
 - ✅ Caddy Server läuft auf dem Host
 
 **Installation prüfen:**
 ```bash
 docker --version          # Sollte Version anzeigen
-docker compose version    # v2 (empfohlen)
-# ODER
-docker-compose --version  # v1 (funktioniert auch)
+docker compose version    # v2 - DAS sollte funktionieren!
+# Falls nicht, siehe INSTALL_DOCKER.md
 ```
 
 **Noch nicht installiert?** Siehe [INSTALL_DOCKER.md](../INSTALL_DOCKER.md)

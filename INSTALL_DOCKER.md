@@ -43,14 +43,17 @@ echo "Bitte melden Sie sich ab und wieder an, damit die Docker-Gruppe aktiviert 
 
 ### Docker Compose installieren
 
-Mit dem Docker Compose Plugin (empfohlen):
+**Docker Compose v2 (Plugin) - Empfohlen und aktuell:**
 ```bash
 # Bereits installiert mit docker-compose-plugin
 docker compose version
 ```
 
-Oder standalone Version:
+Falls noch nicht installiert, wird es mit dem `docker-compose-plugin` Paket installiert (siehe Docker Installation oben).
+
+**Docker Compose v1 (Standalone) - Veraltet, nicht empfohlen:**
 ```bash
+# HINWEIS: v1 ist veraltet! Verwenden Sie v2!
 # Neueste Version herunterladen
 sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
 
@@ -60,6 +63,8 @@ sudo chmod +x /usr/local/bin/docker-compose
 # Version prüfen
 docker-compose --version
 ```
+
+**Wichtig**: Die aktuelle Version ist `docker compose` (mit Leerzeichen, als Plugin). Die alte Version `docker-compose` (mit Bindestrich) wird nicht mehr weiterentwickelt.
 
 ## CentOS / RHEL / Fedora
 
@@ -206,17 +211,25 @@ sudo systemctl start docker
 
 ## Docker Compose v1 vs v2
 
-**v2 (empfohlen)**: `docker compose` (mit Leerzeichen)
+**v2 (AKTUELL - verwenden Sie diese!)**: `docker compose` (mit Leerzeichen, als Plugin)
 ```bash
 docker compose up -d
+docker compose version
 ```
 
-**v1 (veraltet)**: `docker-compose` (mit Bindestrich)
+**v1 (VERALTET - nicht mehr empfohlen)**: `docker-compose` (mit Bindestrich, standalone)
 ```bash
 docker-compose up -d
+docker-compose --version
 ```
 
-Caddy UI unterstützt beide Versionen, aber v2 wird empfohlen.
+**Wichtig**:
+- Docker Compose v2 ist seit 2020 die offizielle Version
+- v2 ist als Docker CLI Plugin integriert
+- v1 wird nicht mehr aktiv entwickelt
+- Caddy UI funktioniert mit beiden, aber v2 ist empfohlen
+
+**Migration von v1 zu v2**: Einfach v2 installieren (siehe oben), dann `docker compose` statt `docker-compose` verwenden.
 
 ## Deinstallation (falls nötig)
 

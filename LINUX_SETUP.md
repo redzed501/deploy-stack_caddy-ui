@@ -9,15 +9,16 @@ Diese Anleitung erklärt das Setup, wenn Caddy direkt auf dem Linux-Server insta
 - ✅ Linux-Server (Ubuntu, Debian, CentOS, etc.)
 - ✅ Caddy bereits installiert und läuft als systemd-Service
 - ✅ **Docker 20.10+ installiert**
-- ✅ **Docker Compose 1.29+ installiert** (Plugin oder Standalone)
+- ✅ **Docker Compose v2 installiert** (als Plugin, nicht standalone!)
 
 **Installation prüfen:**
 ```bash
 docker --version
-docker compose version    # v2
-# ODER
-docker-compose --version  # v1
+docker compose version    # v2 - DAS ist die aktuelle Version!
 ```
+
+**Falls `docker compose` nicht funktioniert, ist v2 nicht installiert!**
+Siehe [INSTALL_DOCKER.md](INSTALL_DOCKER.md) für Installation.
 
 **Docker noch nicht installiert?**
 Siehe [INSTALL_DOCKER.md](INSTALL_DOCKER.md) für vollständige Installationsanleitung.
