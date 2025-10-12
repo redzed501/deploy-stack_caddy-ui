@@ -60,7 +60,6 @@ export function RouteEditorPage() {
 
   const transport = watch('transport');
   const useCustomCert = watch('use_custom_cert');
-  const useDefaultProxyHeaders = watch('use_default_proxy_headers');
   const enableHeaders = watch('enable_headers');
   const enableHealthCheck = watch('enable_health_check');
   const enableLoadBalancing = watch('enable_load_balancing');
