@@ -1,5 +1,5 @@
 import axios, { AxiosError } from 'axios';
-import { LoginRequest, LoginResponse, ProxyRoute, ProxyRouteInput } from '../types';
+import { LoginRequest, LoginResponse, ProxyRoute, ProxyRouteInput, CertificateFile, CertificatePair } from '../types';
 
 // Use relative URL to leverage nginx proxy, or fallback to localhost for dev
 const API_BASE_URL = import.meta.env.VITE_API_URL || '';
@@ -88,6 +88,19 @@ export const caddyAPI = {
   getStatus: async () => {
     const response = await api.get('/api/caddy/status');
     return response.data;
+  },
+};
+
+// Certificates API
+export const certificatesAPI = {
+  getAll: async (): Promise<CertificateFile[]> => {
+    const response = await api.get<{ certificates: CertificateFile[] }>('/api/certificates');
+    return response.data.certificates;
+  },
+
+  getPairs: async (): Promise<CertificatePair[]> => {
+    const response = await api.get<{ pairs: CertificatePair[] }>('/api/certificates/pairs');
+    return response.data.pairs;
   },
 };
 

@@ -23,10 +23,12 @@ services:
       # Für Caddy im Docker-Netzwerk: http://caddy:2019
       - CADDY_ADMIN_URL=${CADDY_ADMIN_URL:-http://caddy:2019}
       - DB_PATH=/app/data/caddy-ui.db
+      - CERTS_PATH=/etc/caddy/certs
       - DEFAULT_ADMIN_USERNAME=${DEFAULT_ADMIN_USERNAME:-admin}
       - DEFAULT_ADMIN_PASSWORD=${DEFAULT_ADMIN_PASSWORD:-admin123}
     volumes:
       - ${BACKEND_DATA_PATH:-./backend-data}:/app/data
+      - ${CADDY_CERTS_PATH:-./certs}:/etc/caddy/certs:ro  # Read-only access to certificates
     networks:
       - caddy-ui-network
     healthcheck:

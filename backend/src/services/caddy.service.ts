@@ -129,12 +129,39 @@ export class CaddyService {
   }
 
   /**
+   * Collect unique TLS certificates from routes
+   */
+  private collectTLSCertificates(routes: ProxyRoute[]): Array<{ certificate: string; key: string }> {
+    const certificates = new Map<string, { certificate: string; key: string }>();
+
+    routes.forEach((route) => {
+      const config: ProxyRouteConfig = JSON.parse(route.config_json);
+
+      // Only add if both cert and key are specified
+      if (config.tls_cert && config.tls_key) {
+        const key = `${config.tls_cert}:${config.tls_key}`;
+        if (!certificates.has(key)) {
+          certificates.set(key, {
+            certificate: config.tls_cert,
+            key: config.tls_key,
+          });
+        }
+      }
+    });
+
+    return Array.from(certificates.values());
+  }
+
+  /**
    * Update Caddy configuration with all proxy routes
    */
   async updateConfig(routes: ProxyRoute[]): Promise<boolean> {
     try {
       // Build routes
       const caddyRoutes = routes.map((route) => this.buildRoute(route));
+
+      // Collect TLS certificates
+      const tlsCertificates = this.collectTLSCertificates(routes);
 
       // Build complete config
       const config: CaddyConfig = {
@@ -149,6 +176,15 @@ export class CaddyService {
           },
         },
       };
+
+      // Add TLS certificates if any are configured
+      if (tlsCertificates.length > 0) {
+        config.apps.tls = {
+          certificates: {
+            load_files: tlsCertificates,
+          },
+        };
+      }
 
       // Update Caddy config
       await this.client.post('/load', config);

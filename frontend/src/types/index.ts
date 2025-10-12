@@ -30,6 +30,8 @@ export interface ProxyRouteConfig {
   transport: 'http' | 'https';
   tls_insecure_skip_verify?: boolean;
   tls_server_name?: string;
+  tls_cert?: string;
+  tls_key?: string;
   websocket_enabled: boolean;
   headers_up?: Record<string, string>;
   headers_down?: Record<string, string>;
@@ -59,4 +61,16 @@ export interface ProxyRouteInput {
 
 export interface ProxyRouteWithConfig extends ProxyRoute {
   parsedConfig: ProxyRouteConfig;
+}
+
+export interface CertificateFile {
+  name: string;
+  type: 'cert' | 'key' | 'other';
+  path: string;
+}
+
+export interface CertificatePair {
+  basename: string;
+  cert: string | null;
+  key: string | null;
 }

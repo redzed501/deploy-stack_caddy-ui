@@ -5,6 +5,7 @@ import rateLimit from 'express-rate-limit';
 import { initDatabase } from './config/database';
 import authRoutes from './routes/auth.routes';
 import proxyRoutes from './routes/proxy.routes';
+import certificateRoutes from './routes/certificate.routes';
 import { CaddyService } from './services/caddy.service';
 
 // Load environment variables
@@ -35,6 +36,7 @@ app.use('/api', limiter);
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/routes', proxyRoutes);
+app.use('/api/certificates', certificateRoutes);
 
 // Health check endpoint
 app.get('/health', (req: Request, res: Response) => {

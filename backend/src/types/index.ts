@@ -30,6 +30,10 @@ export interface ProxyRouteConfig {
   tls_insecure_skip_verify?: boolean;
   tls_server_name?: string;
 
+  // TLS Certificate (for frontend TLS termination)
+  tls_cert?: string; // Path to certificate file (e.g., "example.com.crt")
+  tls_key?: string;  // Path to key file (e.g., "example.com.key")
+
   // WebSocket support (always enabled by default)
   websocket_enabled: boolean;
 
@@ -72,6 +76,13 @@ export interface JWTPayload {
   username: string;
 }
 
+// Certificate types
+export interface CertificateFile {
+  name: string;
+  type: 'cert' | 'key' | 'other';
+  path: string;
+}
+
 // Caddy JSON Config types
 export interface CaddyConfig {
   apps: {
@@ -81,6 +92,14 @@ export interface CaddyConfig {
           listen: string[];
           routes: CaddyRoute[];
         };
+      };
+    };
+    tls?: {
+      certificates?: {
+        load_files?: Array<{
+          certificate: string;
+          key: string;
+        }>;
       };
     };
   };

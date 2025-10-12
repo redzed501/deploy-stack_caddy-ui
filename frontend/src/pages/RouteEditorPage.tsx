@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { routesAPI } from '../services/api';
+import { routesAPI, certificatesAPI } from '../services/api';
 import { Layout } from '../components/Layout';
 import { ProxyRouteInput, ProxyRouteConfig } from '../types';
 
@@ -15,6 +15,9 @@ interface FormData {
   tls_insecure_skip_verify: boolean;
   tls_server_name: string;
   websocket_enabled: boolean;
+  // Frontend TLS certificate
+  use_custom_cert: boolean;
+  certificate_basename: string;
   // Advanced options
   enable_headers: boolean;
   headers_up: string;
@@ -41,6 +44,8 @@ export function RouteEditorPage() {
       transport: 'http',
       tls_insecure_skip_verify: false,
       websocket_enabled: true,
+      use_custom_cert: false,
+      certificate_basename: '',
       enable_headers: false,
       enable_health_check: false,
       enable_load_balancing: false,
@@ -52,9 +57,16 @@ export function RouteEditorPage() {
   });
 
   const transport = watch('transport');
+  const useCustomCert = watch('use_custom_cert');
   const enableHeaders = watch('enable_headers');
   const enableHealthCheck = watch('enable_health_check');
   const enableLoadBalancing = watch('enable_load_balancing');
+
+  // Fetch certificate pairs
+  const { data: certificatePairs = [] } = useQuery({
+    queryKey: ['certificates', 'pairs'],
+    queryFn: certificatesAPI.getPairs,
+  });
 
   // Fetch existing route if in edit mode
   const { data: existingRoute } = useQuery({
@@ -76,6 +88,15 @@ export function RouteEditorPage() {
       setValue('tls_insecure_skip_verify', config.tls_insecure_skip_verify || false);
       setValue('tls_server_name', config.tls_server_name || '');
       setValue('websocket_enabled', config.websocket_enabled);
+
+      // Frontend TLS certificate
+      if (config.tls_cert && config.tls_key) {
+        setValue('use_custom_cert', true);
+        // Extract basename from certificate path (e.g., /etc/caddy/certs/example.crt -> example)
+        const certPath = config.tls_cert;
+        const basename = certPath.split('/').pop()?.replace(/\.(crt|pem|cer)$/, '') || '';
+        setValue('certificate_basename', basename);
+      }
 
       // Advanced options
       if (config.headers_up && Object.keys(config.headers_up).length > 0) {
@@ -142,11 +163,25 @@ export function RouteEditorPage() {
       }
     }
 
+    // Find selected certificate pair
+    let tls_cert: string | undefined;
+    let tls_key: string | undefined;
+
+    if (data.use_custom_cert && data.certificate_basename) {
+      const selectedPair = certificatePairs.find((pair) => pair.basename === data.certificate_basename);
+      if (selectedPair && selectedPair.cert && selectedPair.key) {
+        tls_cert = selectedPair.cert;
+        tls_key = selectedPair.key;
+      }
+    }
+
     // Build config
     const config: ProxyRouteConfig = {
       transport: data.transport,
       tls_insecure_skip_verify: data.tls_insecure_skip_verify,
       tls_server_name: data.tls_server_name || undefined,
+      tls_cert,
+      tls_key,
       websocket_enabled: data.websocket_enabled,
       headers_up: data.enable_headers ? headers_up : undefined,
       headers_down: data.enable_headers ? headers_down : undefined,
@@ -343,6 +378,53 @@ export function RouteEditorPage() {
                 Enable WebSocket support (recommended)
               </span>
             </label>
+          </div>
+
+          {/* Frontend TLS Certificate */}
+          <div className="space-y-4 border-t pt-6">
+            <h2 className="text-xl font-semibold text-gray-900">Frontend TLS Certificate</h2>
+            <p className="text-sm text-gray-600">
+              Configure custom SSL/TLS certificates for this domain. If not specified, Caddy will use automatic HTTPS.
+            </p>
+
+            <label className="flex items-center">
+              <input
+                type="checkbox"
+                {...register('use_custom_cert')}
+                className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+              />
+              <span className="ml-2 text-sm text-gray-700">
+                Use custom certificate
+              </span>
+            </label>
+
+            {useCustomCert && (
+              <div className="bg-gray-50 p-4 rounded-md space-y-3">
+                <div>
+                  <label htmlFor="certificate_basename" className="block text-sm font-medium text-gray-700">
+                    Select Certificate
+                  </label>
+                  <select
+                    id="certificate_basename"
+                    {...register('certificate_basename')}
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  >
+                    <option value="">-- Select a certificate --</option>
+                    {certificatePairs
+                      .filter((pair) => pair.cert && pair.key)
+                      .map((pair) => (
+                        <option key={pair.basename} value={pair.basename}>
+                          {pair.basename}
+                        </option>
+                      ))}
+                  </select>
+                  <p className="mt-1 text-xs text-gray-500">
+                    Certificates are loaded from {'{CADDY_CERTS_PATH}'} directory.
+                    {certificatePairs.length === 0 && ' No certificate pairs found.'}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Advanced Options */}

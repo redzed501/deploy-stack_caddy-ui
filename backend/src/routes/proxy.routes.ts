@@ -72,6 +72,8 @@ router.post(
         transport: input.config.transport,
         tls_insecure_skip_verify: input.config.tls_insecure_skip_verify || false,
         tls_server_name: input.config.tls_server_name,
+        tls_cert: input.config.tls_cert,
+        tls_key: input.config.tls_key,
         websocket_enabled: input.config.websocket_enabled !== false, // default true
         headers_up: input.config.headers_up || {},
         headers_down: input.config.headers_down || {},
@@ -153,6 +155,8 @@ router.put(
         transport: input.config.transport,
         tls_insecure_skip_verify: input.config.tls_insecure_skip_verify || false,
         tls_server_name: input.config.tls_server_name,
+        tls_cert: input.config.tls_cert,
+        tls_key: input.config.tls_key,
         websocket_enabled: input.config.websocket_enabled !== false,
         headers_up: input.config.headers_up || {},
         headers_down: input.config.headers_down || {},
