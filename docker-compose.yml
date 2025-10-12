@@ -66,7 +66,7 @@ services:
     volumes:
       - caddy-data:/data
       - caddy-config:/config
-      - ./certs:/etc/caddy/certs:ro  # Falls du bereits Zertifikate hast
+      - ${CADDY_CERTS_PATH:-./certs}:/etc/caddy/certs:ro  # TLS Zertifikate (optional)
     networks:
       - caddy-ui-network
     # Starte Caddy im API-only Modus (ohne Caddyfile)
