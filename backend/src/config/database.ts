@@ -1,6 +1,7 @@
 import Database, { Database as DatabaseType, Statement } from 'better-sqlite3';
 import path from 'path';
 import fs from 'fs';
+import bcrypt from 'bcrypt';
 
 const DB_PATH = process.env.DB_PATH || './data/caddy-ui.db';
 const dbDir = path.dirname(DB_PATH);
@@ -52,6 +53,30 @@ function initDatabaseSchema() {
 
 // Run schema initialization before creating prepared statements
 initDatabaseSchema();
+
+// Create default admin user if not exists
+function createDefaultAdminSync() {
+  const defaultUsername = process.env.DEFAULT_ADMIN_USERNAME || 'admin';
+  const defaultPassword = process.env.DEFAULT_ADMIN_PASSWORD || 'admin123';
+
+  // Check if admin user already exists
+  const checkStmt = db.prepare('SELECT COUNT(*) as count FROM users WHERE username = ?');
+  const result = checkStmt.get(defaultUsername) as { count: number };
+
+  if (result.count === 0) {
+    // Create admin user
+    const passwordHash = bcrypt.hashSync(defaultPassword, 10);
+    const insertStmt = db.prepare('INSERT INTO users (username, password_hash) VALUES (?, ?)');
+    insertStmt.run(defaultUsername, passwordHash);
+    console.log(`✅ Default admin user created: ${defaultUsername}`);
+    console.log(`⚠️  Please change the default password after first login!`);
+  } else {
+    console.log(`ℹ️  Admin user '${defaultUsername}' already exists`);
+  }
+}
+
+// Create admin user after schema initialization
+createDefaultAdminSync();
 
 // Export for backwards compatibility
 export function initDatabase() {
