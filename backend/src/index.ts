@@ -6,6 +6,7 @@ import { initDatabase } from './config/database';
 import authRoutes from './routes/auth.routes';
 import proxyRoutes from './routes/proxy.routes';
 import { CaddyService } from './services/caddy.service';
+import { AuthService } from './services/auth.service';
 
 // Load environment variables
 dotenv.config();
@@ -15,6 +16,27 @@ const PORT = process.env.PORT || 3000;
 
 // Initialize database
 initDatabase();
+
+// Create default admin user if it doesn't exist
+async function createDefaultAdmin() {
+  const defaultUsername = process.env.DEFAULT_ADMIN_USERNAME || 'admin';
+  const defaultPassword = process.env.DEFAULT_ADMIN_PASSWORD || 'admin123';
+
+  try {
+    // Try to create the admin user (will fail silently if username already exists)
+    await AuthService.createUser(defaultUsername, defaultPassword);
+    console.log(`✅ Default admin user created: ${defaultUsername}`);
+    console.log(`⚠️  Please change the default password after first login!`);
+  } catch (error: any) {
+    // User already exists or other error - that's OK
+    if (error.code === 'SQLITE_CONSTRAINT') {
+      console.log(`ℹ️  Admin user '${defaultUsername}' already exists`);
+    }
+  }
+}
+
+// Create admin user after database is initialized
+createDefaultAdmin();
 
 // Rate limiting
 const limiter = rateLimit({
