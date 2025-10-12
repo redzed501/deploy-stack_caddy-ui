@@ -26,7 +26,7 @@ services:
       - DEFAULT_ADMIN_USERNAME=${DEFAULT_ADMIN_USERNAME:-admin}
       - DEFAULT_ADMIN_PASSWORD=${DEFAULT_ADMIN_PASSWORD:-admin123}
     volumes:
-      - backend-data:/app/data
+      - ${BACKEND_DATA_PATH:-./backend-data}:/app/data
     networks:
       - caddy-ui-network
     healthcheck:
@@ -76,10 +76,6 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-
-volumes:
-  backend-data:
-    driver: local
 
 networks:
   caddy-ui-network:
