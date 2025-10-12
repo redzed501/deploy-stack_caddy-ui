@@ -8,6 +8,7 @@ Eine moderne Web-Oberfläche zur Verwaltung von Caddy Reverse Proxy Konfiguratio
 - **[QUICKSTART.md](QUICKSTART.md)** - Schnellstart-Anleitung für sofortigen Start
 - **[LINUX_SETUP.md](LINUX_SETUP.md)** - Detaillierte Anleitung für Linux-Server (Caddy auf Host)
 - **[MAKEFILE_GUIDE.md](MAKEFILE_GUIDE.md)** - Komplette Makefile-Referenz mit allen Befehlen
+- **[INSTALL_DOCKER.md](INSTALL_DOCKER.md)** - Docker & Docker Compose Installation
 
 ## Features
 
@@ -54,9 +55,18 @@ caddy-ui/
 
 ## Voraussetzungen
 
-- **Node.js** 20+ (für lokale Entwicklung)
-- **Docker & Docker Compose** (für Deployment)
+### Für Docker-Deployment (Empfohlen)
+- **Docker** 20.10+
+- **Docker Compose** 1.29+
 - **Caddy Server** mit aktivierter Admin API (Port 2019)
+
+**Hinweis**: Node.js wird NICHT auf dem Host benötigt - alles läuft in Docker!
+
+> **Docker noch nicht installiert?** Siehe [INSTALL_DOCKER.md](INSTALL_DOCKER.md) für Installationsanleitungen
+
+### Für lokale Entwicklung (Optional)
+- **Node.js** 20+
+- **npm** oder **yarn**
 
 > **Wichtig für Linux-Server**: Wenn Caddy direkt auf Linux installiert ist (nicht in Docker), lesen Sie [LINUX_SETUP.md](LINUX_SETUP.md) für detaillierte Anweisungen zur Konfiguration der Admin API.
 

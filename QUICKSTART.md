@@ -2,6 +2,13 @@
 
 ## Szenario: Caddy auf Linux installiert + Caddy UI in Docker
 
+### Voraussetzungen
+- Docker 20.10+ installiert
+- Docker Compose 1.29+ installiert
+- Caddy Server läuft auf dem Host
+
+**Hinweis**: Node.js ist NICHT erforderlich - alles läuft in Docker!
+
 ### 1. Caddy Admin API aktivieren
 
 Bearbeiten Sie `/etc/caddy/Caddyfile` oder Ihre JSON-Config und fügen Sie hinzu:

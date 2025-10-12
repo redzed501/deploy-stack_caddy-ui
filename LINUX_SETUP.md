@@ -4,9 +4,12 @@ Diese Anleitung erklärt das Setup, wenn Caddy direkt auf dem Linux-Server insta
 
 ## Voraussetzungen
 
-- Linux-Server (Ubuntu, Debian, etc.)
+- Linux-Server (Ubuntu, Debian, CentOS, etc.)
 - Caddy bereits installiert und läuft als systemd-Service
-- Docker & Docker Compose installiert
+- Docker 20.10+ installiert
+- Docker Compose 1.29+ installiert
+
+**Wichtig**: Node.js wird NICHT auf dem Server benötigt! Das Backend läuft komplett in Docker-Containern.
 
 ## 1. Caddy Admin API Konfiguration
 
