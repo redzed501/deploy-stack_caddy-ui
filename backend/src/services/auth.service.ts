@@ -28,7 +28,11 @@ export class AuthService {
       username: user.username,
     };
 
-    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+    const signOptions: jwt.SignOptions = {
+      expiresIn: JWT_EXPIRES_IN,
+    };
+
+    const token = jwt.sign(payload, JWT_SECRET, signOptions);
 
     // Return token and user (without password)
     const userWithoutPassword: UserWithoutPassword = {

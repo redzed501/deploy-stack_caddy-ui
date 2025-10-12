@@ -1,4 +1,4 @@
-import Database from 'better-sqlite3';
+import Database, { Database as DatabaseType, Statement } from 'better-sqlite3';
 import path from 'path';
 import fs from 'fs';
 
@@ -11,7 +11,7 @@ if (!fs.existsSync(dbDir)) {
 }
 
 // Initialize database
-export const db = new Database(DB_PATH);
+export const db: DatabaseType = new Database(DB_PATH);
 
 // Enable foreign keys
 db.pragma('foreign_keys = ON');
@@ -53,7 +53,11 @@ export function initDatabase() {
 }
 
 // Prepared statements for users
-export const userStatements = {
+export const userStatements: {
+  create: Statement;
+  findByUsername: Statement;
+  findById: Statement;
+} = {
   create: db.prepare(`
     INSERT INTO users (username, password_hash)
     VALUES (?, ?)
@@ -67,7 +71,13 @@ export const userStatements = {
 };
 
 // Prepared statements for proxy_routes
-export const routeStatements = {
+export const routeStatements: {
+  create: Statement;
+  findAll: Statement;
+  findById: Statement;
+  update: Statement;
+  delete: Statement;
+} = {
   create: db.prepare(`
     INSERT INTO proxy_routes (domain, subdomain, backend_host, backend_port, config_json)
     VALUES (?, ?, ?, ?, ?)
