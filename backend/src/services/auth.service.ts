@@ -1,10 +1,10 @@
 import bcrypt from 'bcrypt';
-import jwt from 'jsonwebtoken';
+import jwt, { SignOptions } from 'jsonwebtoken';
 import { userStatements } from '../config/database';
 import { User, UserWithoutPassword, JWTPayload } from '../types';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '24h';
+const JWT_EXPIRES_IN: string = process.env.JWT_EXPIRES_IN || '24h';
 
 export class AuthService {
   static async login(username: string, password: string): Promise<{ token: string; user: UserWithoutPassword } | null> {
@@ -29,7 +29,7 @@ export class AuthService {
     };
 
     const token = jwt.sign(payload, JWT_SECRET, {
-      expiresIn: JWT_EXPIRES_IN as string | number
+      expiresIn: (process.env.JWT_EXPIRES_IN || '24h') as any
     });
 
     // Return token and user (without password)

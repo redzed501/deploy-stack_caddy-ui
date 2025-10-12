@@ -16,8 +16,8 @@ export const db: DatabaseType = new Database(DB_PATH);
 // Enable foreign keys
 db.pragma('foreign_keys = ON');
 
-// Initialize database schema
-export function initDatabase() {
+// Initialize database schema immediately
+function initDatabaseSchema() {
   // Create users table
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
@@ -48,7 +48,13 @@ export function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_domain_subdomain
     ON proxy_routes(domain, subdomain)
   `);
+}
 
+// Run schema initialization before creating prepared statements
+initDatabaseSchema();
+
+// Export for backwards compatibility
+export function initDatabase() {
   console.log('Database initialized successfully');
 }
 
