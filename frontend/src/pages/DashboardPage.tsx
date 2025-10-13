@@ -92,9 +92,14 @@ export function DashboardPage() {
                     <div className="flex items-center justify-between">
                       <div className="flex-1">
                         <div className="flex items-center">
-                          <p className="text-lg font-medium text-indigo-600 truncate">
+                          <a
+                            href={`https://${getFullHost(route)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-lg font-medium text-indigo-600 truncate hover:text-indigo-800 hover:underline"
+                          >
                             {getFullHost(route)}
-                          </p>
+                          </a>
                           <span className="ml-2 px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
                             {getTransport(route)}
                           </span>

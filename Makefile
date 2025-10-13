@@ -117,10 +117,13 @@ restart:
 	@$(DOCKER_COMPOSE) restart
 	@echo "$(GREEN)>>> Container neu gestartet!$(NC)"
 
-## rebuild: Neu bauen und starten
+## rebuild: Neu bauen und starten (mit automatischer Speicherbereinigung)
 rebuild:
 	@echo "$(YELLOW)>>> Stoppe Container...$(NC)"
 	@$(DOCKER_COMPOSE) down
+	@echo "$(YELLOW)>>> Räume Docker auf (Images, Cache, Volumes)...$(NC)"
+	@docker system prune -a --volumes -f
+	@echo "$(GREEN)>>> Aufräumen abgeschlossen!$(NC)"
 	@echo "$(GREEN)>>> Baue Container neu...$(NC)"
 	@$(DOCKER_COMPOSE) build --no-cache
 	@echo "$(GREEN)>>> Starte Container...$(NC)"
