@@ -39,6 +39,9 @@ export function RouteEditorPage() {
 
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [error, setError] = useState<string>('');
+  const [showNewDomainModal, setShowNewDomainModal] = useState(false);
+  const [newDomainInput, setNewDomainInput] = useState('');
+  const [isCustomDomain, setIsCustomDomain] = useState(false);
 
   const { register, handleSubmit, formState: { errors }, setValue, watch } = useForm<FormData>({
     defaultValues: {
@@ -64,6 +67,17 @@ export function RouteEditorPage() {
   const enableHealthCheck = watch('enable_health_check');
   const enableLoadBalancing = watch('enable_load_balancing');
 
+  // Fetch all routes to get existing domains
+  const { data: allRoutesData } = useQuery({
+    queryKey: ['routes'],
+    queryFn: routesAPI.getAll,
+  });
+
+  // Extract unique domains
+  const existingDomains = Array.from(
+    new Set((allRoutesData?.routes || []).map((route: any) => route.domain))
+  ).sort();
+
   // Fetch certificate pairs
   const { data: certificatePairs = [] } = useQuery({
     queryKey: ['certificates', 'pairs'],
@@ -83,6 +97,10 @@ export function RouteEditorPage() {
       const config: ProxyRouteConfig = JSON.parse(existingRoute.config_json);
 
       setValue('domain', existingRoute.domain);
+      // Check if domain exists in the dropdown
+      if (!existingDomains.includes(existingRoute.domain)) {
+        setIsCustomDomain(true);
+      }
       setValue('subdomain', existingRoute.subdomain || '');
       setValue('backend_host', existingRoute.backend_host);
       setValue('backend_port', existingRoute.backend_port);
@@ -125,7 +143,17 @@ export function RouteEditorPage() {
         setShowAdvanced(true);
       }
     }
-  }, [existingRoute, setValue]);
+  }, [existingRoute, setValue, existingDomains]);
+
+  // Handle new domain submission
+  const handleAddNewDomain = () => {
+    if (newDomainInput.trim()) {
+      setValue('domain', newDomainInput.trim());
+      setIsCustomDomain(true);
+      setShowNewDomainModal(false);
+      setNewDomainInput('');
+    }
+  };
 
   // Create/Update mutation
   const saveMutation = useMutation({
@@ -241,15 +269,52 @@ export function RouteEditorPage() {
               <label htmlFor="domain" className="block text-sm font-medium text-gray-700">
                 Domain *
               </label>
-              <input
-                id="domain"
-                type="text"
-                {...register('domain', { required: 'Domain is required' })}
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                placeholder="example.com"
-              />
+              <div className="mt-1 flex gap-2">
+                {isCustomDomain ? (
+                  <input
+                    id="domain"
+                    type="text"
+                    {...register('domain', { required: 'Domain is required' })}
+                    className="block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    placeholder="example.com"
+                  />
+                ) : (
+                  <select
+                    id="domain"
+                    {...register('domain', { required: 'Domain is required' })}
+                    className="block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  >
+                    <option value="">-- Select a domain --</option>
+                    {existingDomains.map((domain) => (
+                      <option key={domain} value={domain}>
+                        {domain}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowNewDomainModal(true)}
+                  className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 whitespace-nowrap"
+                  title="Add new domain"
+                >
+                  + New
+                </button>
+              </div>
               {errors.domain && (
                 <p className="mt-1 text-sm text-red-600">{errors.domain.message}</p>
+              )}
+              {isCustomDomain && existingDomains.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsCustomDomain(false);
+                    setValue('domain', '');
+                  }}
+                  className="mt-2 text-sm text-indigo-600 hover:text-indigo-700"
+                >
+                  ← Back to existing domains
+                </button>
               )}
             </div>
 
@@ -610,6 +675,56 @@ export function RouteEditorPage() {
             </button>
           </div>
         </form>
+
+        {/* New Domain Modal */}
+        {showNewDomainModal && (
+          <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg shadow-xl p-6 max-w-md w-full mx-4">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">Add New Domain</h3>
+              <div className="space-y-4">
+                <div>
+                  <label htmlFor="new-domain-input" className="block text-sm font-medium text-gray-700">
+                    Domain Name
+                  </label>
+                  <input
+                    id="new-domain-input"
+                    type="text"
+                    value={newDomainInput}
+                    onChange={(e) => setNewDomainInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddNewDomain();
+                      }
+                    }}
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    placeholder="example.com"
+                    autoFocus
+                  />
+                </div>
+                <div className="flex justify-end space-x-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowNewDomainModal(false);
+                      setNewDomainInput('');
+                    }}
+                    className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAddNewDomain}
+                    className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  >
+                    Add Domain
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </Layout>
   );
