@@ -68,9 +68,50 @@ app.use((err: any, req: Request, res: Response, next: any) => {
   });
 });
 
+// Sync Caddy configuration on startup
+async function syncCaddyOnStartup() {
+  console.log('🔄 Syncing Caddy configuration from database...');
+
+  try {
+    const caddyService = new CaddyService();
+
+    // Wait a bit for Caddy to be ready
+    await new Promise(resolve => setTimeout(resolve, 2000));
+
+    // Test Caddy connection
+    const isConnected = await caddyService.testConnection();
+    if (!isConnected) {
+      console.warn('⚠️  Warning: Cannot reach Caddy Admin API. Routes will not be synced.');
+      console.warn('   Make sure Caddy is running and accessible.');
+      return;
+    }
+
+    // Load all routes from database and push to Caddy
+    const { routeStatements } = await import('./config/database');
+    const allRoutes = routeStatements.findAll.all() as any[];
+
+    if (allRoutes.length === 0) {
+      console.log('ℹ️  No routes found in database. Caddy will use minimal config.');
+      return;
+    }
+
+    const updated = await caddyService.updateConfig(allRoutes);
+    if (updated) {
+      console.log(`✅ Successfully synced ${allRoutes.length} route(s) to Caddy`);
+    } else {
+      console.error('❌ Failed to sync routes to Caddy');
+    }
+  } catch (error) {
+    console.error('❌ Error during Caddy sync:', error);
+  }
+}
+
 // Start server
 app.listen(PORT, () => {
   console.log(`\n🚀 Caddy UI Backend is running on http://localhost:${PORT}`);
   console.log(`📊 Health check: http://localhost:${PORT}/health`);
   console.log(`🔧 Caddy status: http://localhost:${PORT}/api/caddy/status\n`);
+
+  // Sync Caddy config after server starts
+  syncCaddyOnStartup();
 });
