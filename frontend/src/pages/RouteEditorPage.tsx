@@ -68,15 +68,15 @@ export function RouteEditorPage() {
   const enableLoadBalancing = watch('enable_load_balancing');
 
   // Fetch all routes to get existing domains
-  const { data: allRoutesData } = useQuery({
+  const { data: allRoutesData } = useQuery<ProxyRoute[]>({
     queryKey: ['routes'],
     queryFn: routesAPI.getAll,
   });
 
   // Extract unique domains
   const existingDomains = Array.from(
-    new Set((allRoutesData?.routes || []).map((route: any) => route.domain))
-  ).sort();
+    new Set((allRoutesData || []).map((route) => route.domain))
+  ).sort() as string[];
 
   // Fetch certificate pairs
   const { data: certificatePairs = [] } = useQuery({
@@ -285,7 +285,7 @@ export function RouteEditorPage() {
                     className="block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                   >
                     <option value="">-- Select a domain --</option>
-                    {existingDomains.map((domain) => (
+                    {existingDomains.map((domain: string) => (
                       <option key={domain} value={domain}>
                         {domain}
                       </option>
