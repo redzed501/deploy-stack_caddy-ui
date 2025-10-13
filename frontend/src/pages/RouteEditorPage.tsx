@@ -73,11 +73,9 @@ export function RouteEditorPage() {
     queryFn: routesAPI.getAll,
   });
 
-  // Extract unique full domains (domain + subdomain)
-  const existingFullDomains = Array.from(
-    new Set((allRoutesData || []).map((route) => {
-      return route.subdomain ? `${route.subdomain}.${route.domain}` : route.domain;
-    }))
+  // Extract unique base domains (without subdomains)
+  const existingDomains = Array.from(
+    new Set((allRoutesData || []).map((route) => route.domain))
   ).sort() as string[];
 
   // Fetch certificate pairs
@@ -93,15 +91,15 @@ export function RouteEditorPage() {
     enabled: isEditMode,
   });
 
-  // Auto-select certificate when domain changes
+  // Auto-select certificate when domain or subdomain changes
   const selectedDomain = watch('domain');
   const selectedSubdomain = watch('subdomain');
 
   useEffect(() => {
-    if (selectedDomain && !isEditMode) {
+    if (selectedDomain) {
       const fullDomain = selectedSubdomain ? `${selectedSubdomain}.${selectedDomain}` : selectedDomain;
 
-      // Check if a certificate exists for this domain
+      // Check if a certificate exists for this domain (try full domain first, then base domain)
       const matchingCert = certificatePairs.find((pair) =>
         pair.basename === fullDomain || pair.basename === selectedDomain
       );
@@ -109,6 +107,12 @@ export function RouteEditorPage() {
       if (matchingCert && matchingCert.cert && matchingCert.key) {
         setValue('use_custom_cert', true);
         setValue('certificate_basename', matchingCert.basename);
+      } else {
+        // No matching certificate found, uncheck if it was auto-selected before
+        if (!isEditMode) {
+          setValue('use_custom_cert', false);
+          setValue('certificate_basename', '');
+        }
       }
     }
   }, [selectedDomain, selectedSubdomain, certificatePairs, setValue, isEditMode]);
@@ -118,15 +122,11 @@ export function RouteEditorPage() {
     if (existingRoute) {
       const config: ProxyRouteConfig = JSON.parse(existingRoute.config_json);
 
-      const fullDomain = existingRoute.subdomain
-        ? `${existingRoute.subdomain}.${existingRoute.domain}`
-        : existingRoute.domain;
-
       setValue('domain', existingRoute.domain);
       setValue('subdomain', existingRoute.subdomain || '');
 
-      // Check if full domain exists in the dropdown
-      if (!existingFullDomains.includes(fullDomain)) {
+      // Check if domain exists in the dropdown
+      if (!existingDomains.includes(existingRoute.domain)) {
         setIsCustomDomain(true);
       }
       setValue('backend_host', existingRoute.backend_host);
@@ -170,42 +170,12 @@ export function RouteEditorPage() {
         setShowAdvanced(true);
       }
     }
-  }, [existingRoute, setValue, existingFullDomains]);
-
-  // Handle existing domain selection
-  const handleSelectExistingDomain = (fullDomain: string) => {
-    const parts = fullDomain.split('.');
-    if (parts.length > 2) {
-      // Has subdomain: subdomain.domain.tld
-      const subdomain = parts[0];
-      const domain = parts.slice(1).join('.');
-      setValue('domain', domain);
-      setValue('subdomain', subdomain);
-    } else {
-      // No subdomain: domain.tld
-      setValue('domain', fullDomain);
-      setValue('subdomain', '');
-    }
-  };
+  }, [existingRoute, setValue, existingDomains]);
 
   // Handle new domain submission
   const handleAddNewDomain = () => {
     if (newDomainInput.trim()) {
-      const input = newDomainInput.trim();
-      const parts = input.split('.');
-
-      if (parts.length > 2) {
-        // Has subdomain
-        const subdomain = parts[0];
-        const domain = parts.slice(1).join('.');
-        setValue('domain', domain);
-        setValue('subdomain', subdomain);
-      } else {
-        // No subdomain
-        setValue('domain', input);
-        setValue('subdomain', '');
-      }
-
+      setValue('domain', newDomainInput.trim());
       setIsCustomDomain(true);
       setShowNewDomainModal(false);
       setNewDomainInput('');
@@ -338,19 +308,13 @@ export function RouteEditorPage() {
                 ) : (
                   <select
                     id="domain"
-                    onChange={(e) => {
-                      const fullDomain = e.target.value;
-                      if (fullDomain) {
-                        handleSelectExistingDomain(fullDomain);
-                      }
-                    }}
-                    value={selectedSubdomain ? `${selectedSubdomain}.${selectedDomain}` : selectedDomain}
+                    {...register('domain', { required: 'Domain is required' })}
                     className="block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                   >
                     <option value="">-- Select a domain --</option>
-                    {existingFullDomains.map((fullDomain: string) => (
-                      <option key={fullDomain} value={fullDomain}>
-                        {fullDomain}
+                    {existingDomains.map((domain: string) => (
+                      <option key={domain} value={domain}>
+                        {domain}
                       </option>
                     ))}
                   </select>
@@ -367,13 +331,12 @@ export function RouteEditorPage() {
               {errors.domain && (
                 <p className="mt-1 text-sm text-red-600">{errors.domain.message}</p>
               )}
-              {isCustomDomain && existingFullDomains.length > 0 && (
+              {isCustomDomain && existingDomains.length > 0 && (
                 <button
                   type="button"
                   onClick={() => {
                     setIsCustomDomain(false);
                     setValue('domain', '');
-                    setValue('subdomain', '');
                   }}
                   className="mt-2 text-sm text-indigo-600 hover:text-indigo-700"
                 >
@@ -382,24 +345,22 @@ export function RouteEditorPage() {
               )}
             </div>
 
-            {/* Subdomain - only show when using custom domain input */}
-            {isCustomDomain && (
-              <div>
-                <label htmlFor="subdomain" className="block text-sm font-medium text-gray-700">
-                  Subdomain (optional)
-                </label>
-                <input
-                  id="subdomain"
-                  type="text"
-                  {...register('subdomain')}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                  placeholder="api"
-                />
-                <p className="mt-1 text-xs text-gray-500">
-                  Leave empty for root domain or specify subdomain (e.g., "api" for api.example.com)
-                </p>
-              </div>
-            )}
+            {/* Subdomain - always visible */}
+            <div>
+              <label htmlFor="subdomain" className="block text-sm font-medium text-gray-700">
+                Subdomain (optional)
+              </label>
+              <input
+                id="subdomain"
+                type="text"
+                {...register('subdomain')}
+                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                placeholder="api"
+              />
+              <p className="mt-1 text-xs text-gray-500">
+                Leave empty for root domain or specify subdomain (e.g., "api" for api.example.com)
+              </p>
+            </div>
 
             {/* Backend Host */}
             <div>
