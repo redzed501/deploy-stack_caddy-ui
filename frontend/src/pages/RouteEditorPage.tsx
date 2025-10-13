@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { routesAPI, certificatesAPI } from '../services/api';
 import { Layout } from '../components/Layout';
-import { ProxyRouteInput, ProxyRouteConfig } from '../types';
+import { ProxyRoute, ProxyRouteInput, ProxyRouteConfig } from '../types';
 
 interface FormData {
   domain: string;
