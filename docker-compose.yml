@@ -10,16 +10,12 @@ services:
       dockerfile: Dockerfile
     container_name: caddy-ui-backend
     restart: unless-stopped
+    privileged: true
     ports:
       - "3001:3000"
     # Ermöglicht Zugriff auf Host-Dienste (z.B. Caddy) von Docker aus
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    cap_add:
-      - NET_BIND_SERVICE
-      - NET_ADMIN
-    security_opt:
-      - apparmor=unconfined
     environment:
       - NODE_ENV=production
       - PORT=3000
@@ -66,6 +62,7 @@ services:
     image: caddy:latest
     container_name: caddy-server
     restart: unless-stopped
+    privileged: true
     ports:
       - "80:80"
       - "443:443"
@@ -76,11 +73,6 @@ services:
       - ${CADDY_CERTS_PATH:-./certs}:/etc/caddy/certs:ro  # TLS Zertifikate (optional)
     networks:
       - caddy-ui-network
-    cap_add:
-      - NET_BIND_SERVICE
-      - NET_ADMIN
-    security_opt:
-      - apparmor=unconfined
     # Starte Caddy im API-only Modus mit Admin API
     command: sh -c 'echo "{\"admin\":{\"listen\":\"0.0.0.0:2019\"}}" | caddy run --config /dev/stdin'
     healthcheck:
