@@ -17,6 +17,9 @@ services:
       - "host.docker.internal:host-gateway"
     cap_add:
       - NET_BIND_SERVICE
+      - NET_ADMIN
+    security_opt:
+      - apparmor=unconfined
     environment:
       - NODE_ENV=production
       - PORT=3000
@@ -75,6 +78,9 @@ services:
       - caddy-ui-network
     cap_add:
       - NET_BIND_SERVICE
+      - NET_ADMIN
+    security_opt:
+      - apparmor=unconfined
     # Starte Caddy im API-only Modus mit Admin API
     command: sh -c 'echo "{\"admin\":{\"listen\":\"0.0.0.0:2019\"}}" | caddy run --config /dev/stdin'
     healthcheck:
